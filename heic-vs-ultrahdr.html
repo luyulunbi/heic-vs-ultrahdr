@@ -1,0 +1,482 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Apple HEIC vs Google Ultra HDR</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;700&family=Noto+Sans+SC:wght@400;500;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg-primary: #0a0a0a;
+            --bg-secondary: #141414;
+            --text-primary: #ffffff;
+            --text-secondary: #a0a0a0;
+            --accent-green: #00ff88;
+            --accent-red: #ff6b6b;
+            --accent-blue: #4dabf7;
+            --accent-purple: #da77f2;
+            --font-display: 'Noto Sans SC', sans-serif;
+            --font-mono: 'JetBrains Mono', monospace;
+            --title-size: clamp(2rem, 6vw, 4.5rem);
+            --subtitle-size: clamp(1rem, 2vw, 1.5rem);
+            --body-size: clamp(0.875rem, 1.5vw, 1.125rem);
+            --slide-padding: clamp(1.5rem, 4vw, 4rem);
+        }
+
+        *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+
+        html {
+            scroll-behavior: smooth;
+            scroll-snap-type: y mandatory;
+            height: 100%;
+        }
+
+        body {
+            font-family: var(--font-display);
+            background: var(--bg-primary);
+            color: var(--text-primary);
+            overflow-x: hidden;
+            height: 100%;
+        }
+
+        .slide {
+            width: 100vw;
+            height: 100vh;
+            height: 100dvh;
+            padding: var(--slide-padding);
+            scroll-snap-align: start;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .slide-content {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            max-height: 100%;
+            overflow: hidden;
+        }
+
+        h1 {
+            font-size: var(--title-size);
+            font-weight: 700;
+            line-height: 1.1;
+            margin-bottom: 1rem;
+        }
+
+        h2 {
+            font-size: clamp(1.5rem, 4vw, 3rem);
+            font-weight: 700;
+            margin-bottom: 1.5rem;
+            color: var(--accent-green);
+        }
+
+        .subtitle {
+            font-size: var(--subtitle-size);
+            color: var(--text-secondary);
+            margin-bottom: 2rem;
+        }
+
+        .code {
+            font-family: var(--font-mono);
+            background: var(--bg-secondary);
+            padding: 0.2em 0.4em;
+            border-radius: 4px;
+            font-size: 0.9em;
+            color: var(--accent-green);
+        }
+
+        .tag {
+            display: inline-block;
+            padding: 0.25em 0.75em;
+            border-radius: 4px;
+            font-size: 0.875rem;
+            font-weight: 500;
+        }
+
+        .tag-apple { background: rgba(255,255,255,0.1); border: 1px solid var(--text-secondary); }
+        .tag-google { background: rgba(0,255,136,0.1); border: 1px solid var(--accent-green); }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: var(--body-size);
+            margin: 1rem 0;
+        }
+
+        th, td {
+            padding: 0.75rem 1rem;
+            text-align: left;
+            border-bottom: 1px solid rgba(255,255,255,0.1);
+        }
+
+        th {
+            color: var(--text-secondary);
+            font-weight: 500;
+            font-size: 0.875rem;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+        }
+
+        td { font-family: var(--font-mono); font-size: 0.875rem; }
+
+        ul {
+            list-style: none;
+            margin: 1rem 0;
+        }
+
+        li {
+            padding: 0.5rem 0;
+            padding-left: 1.5rem;
+            position: relative;
+            font-size: var(--body-size);
+            line-height: 1.6;
+        }
+
+        li::before {
+            content: '▸';
+            position: absolute;
+            left: 0;
+            color: var(--accent-green);
+        }
+
+        .grid-2 {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 2rem;
+            margin-top: 1.5rem;
+        }
+
+        .card {
+            background: var(--bg-secondary);
+            border-radius: 12px;
+            padding: 1.5rem;
+            border: 1px solid rgba(255,255,255,0.05);
+        }
+
+        .card h3 {
+            font-size: 1.25rem;
+            margin-bottom: 1rem;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .card-pros { border-left: 3px solid var(--accent-green); }
+        .card-cons { border-left: 3px solid var(--accent-red); }
+
+        .emoji-badge {
+            font-size: 2rem;
+            margin-bottom: 1rem;
+        }
+
+        .comparison-table td:nth-child(2) { color: var(--accent-green); }
+        .comparison-table td:nth-child(3) { color: var(--accent-blue); }
+
+        .diagram {
+            background: var(--bg-secondary);
+            border-radius: 12px;
+            padding: 1.5rem;
+            font-family: var(--font-mono);
+            font-size: 0.8rem;
+            line-height: 1.8;
+            margin: 1rem 0;
+            overflow-x: auto;
+        }
+
+        .diagram .indent { padding-left: 1.5rem; color: var(--text-secondary); }
+        .diagram .highlight { color: var(--accent-green); }
+        .diagram .highlight2 { color: var(--accent-blue); }
+
+        .highlight-box {
+            background: rgba(0,255,136,0.05);
+            border: 1px solid rgba(0,255,136,0.2);
+            border-radius: 8px;
+            padding: 1rem;
+            margin: 1rem 0;
+        }
+
+        .footer {
+            position: absolute;
+            bottom: var(--slide-padding);
+            left: var(--slide-padding);
+            right: var(--slide-padding);
+            display: flex;
+            justify-content: space-between;
+            font-size: 0.75rem;
+            color: var(--text-secondary);
+        }
+
+        @media (max-width: 768px) {
+            .grid-2 { grid-template-columns: 1fr; }
+            table { font-size: 0.75rem; }
+            th, td { padding: 0.5rem; }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Slide 1: Cover -->
+    <section class="slide">
+        <div class="slide-content" style="text-align: center;">
+            <div class="emoji-badge">🍎 vs 🥒</div>
+            <h1>Apple HEIC vs<br>Google Ultra HDR</h1>
+            <p class="subtitle">HDR 图像格式技术对比分析</p>
+            <p style="color: var(--text-secondary); font-size: 0.875rem;">技术开发者 · 移动端工程师 · 摄影师</p>
+        </div>
+        <div class="footer">
+            <span>2026</span>
+            <span>8 页</span>
+        </div>
+    </section>
+
+    <!-- Slide 2: 基础架构对比 -->
+    <section class="slide">
+        <div class="slide-content">
+            <h2>01 · 基础架构对比</h2>
+            <table class="comparison-table">
+                <thead>
+                    <tr>
+                        <th>特性</th>
+                        <th>Apple HEIC (HEIF)</th>
+                        <th>Google Ultra HDR</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td>标准</td>
+                        <td>ISO 23008-12</td>
+                        <td>JPEG + Gain Map 扩展</td>
+                    </tr>
+                    <tr>
+                        <td>容器</td>
+                        <td>HEIF (.heic)</td>
+                        <td>JPEG (.jpg)</td>
+                    </tr>
+                    <tr>
+                        <td>HDR 元数据</td>
+                        <td>colormap + MA 盒子</td>
+                        <td>XMP + Gain Map</td>
+                    </tr>
+                    <tr>
+                        <td>兼容性</td>
+                        <td>差 (需 iOS 11+)</td>
+                        <td>好 (向后兼容 SDR)</td>
+                    </tr>
+                    <tr>
+                        <td>压缩</td>
+                        <td>HEVC (H.265)</td>
+                        <td>JPEG</td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+    </section>
+
+    <!-- Slide 3: Apple HEIC HDR 实现 -->
+    <section class="slide">
+        <div class="slide-content">
+            <h2>02 · Apple HEIC HDR 实现</h2>
+            <div class="diagram">
+                <div><span class="highlight">HEIC 容器结构</span> (Item 方式存储)</div>
+                <div class="indent">├─ Item (1): <span class="highlight2">Primary image</span> — 8-bit SDR 基础图</div>
+                <div class="indent">├─ Item (2): <span class="highlight2">Gain Map</span> — 16-bit linear 增益图</div>
+                <div class="indent">├─ Item (3): <span class="highlight2">MA Box</span> — Metadata 元数据</div>
+                <div class="indent">├─ at1 Box: Alpha 通道</div>
+                <div class="indent">└─ nclx Box: 颜色域转换</div>
+            </div>
+            <div class="highlight-box">
+                <strong>💡 关键特性：</strong>
+                <ul>
+                    <li>MA Box 存储 HDR 参数 (Tone mapping)</li>
+                    <li>HDR 数据独立存储，不嵌入主图</li>
+                    <li>使用 Dolby Vision (SMPTE 2094-40) 曲线</li>
+                    <li>色域：Display P3 + BT.2100</li>
+                </ul>
+            </div>
+        </div>
+    </section>
+
+    <!-- Slide 4: Google Ultra HDR 实现 -->
+    <section class="slide">
+        <div class="slide-content">
+            <h2>03 · Google Ultra HDR 实现</h2>
+            <div class="diagram">
+                <div><span class="highlight">JPEG (单文件嵌入)</span></div>
+                <div class="indent">├─ <span class="highlight2">APP13</span> — Gain Map Metadata</div>
+                <div class="indent">├─ <span class="highlight2">XMP</span> — Extended XMP</div>
+                <div class="indent">└─ <span class="highlight2">MPF</span> (Multi-Picture Format)</div>
+                <div class="indent indent">└─ Gain Map JPEG</div>
+            </div>
+            <div class="highlight-box">
+                <strong>💡 关键特性：</strong>
+                <ul>
+                    <li>Gain Map 分辨率：1/4 或 1/16 (可选)</li>
+                    <li>单 JPEG 文件，完全向后兼容 SDR 设备</li>
+                    <li>使用 PQ (Perceptual Quantizer) 或 HLG 曲线</li>
+                    <li>开源实现：<span class="code">libultrahdr</span></li>
+                </ul>
+            </div>
+        </div>
+    </section>
+
+    <!-- Slide 5: 算法流程对比 -->
+    <section class="slide">
+        <div class="slide-content">
+            <h2>04 · 算法流程对比</h2>
+            <div class="grid-2">
+                <div class="card">
+                    <h3><span class="tag tag-apple">🍎</span> Apple HEIC 编码</h3>
+                    <ol style="margin-left: 1.25rem; line-height: 2;">
+                        <li>拍摄 HDR 照片 (Dolby Vision/HDR10)</li>
+                        <li>转换为 PQ 或 HLG 曲线</li>
+                        <li>生成 10-bit SDR 基础图 (Tonemap)</li>
+                        <li>计算 HDR-SDR 差值矩阵</li>
+                        <li>打包为 HEIC (Item 存储)</li>
+                    </ol>
+                </div>
+                <div class="card">
+                    <h3><span class="tag tag-google">🥒</span> Google Ultra HDR 编码</h3>
+                    <ol style="margin-left: 1.25rem; line-height: 2;">
+                        <li>输入: HDR (PQ/HLG) + SDR 双源</li>
+                        <li>计算 Gain = log₂(HDR / SDR)</li>
+                        <li>下采样 Gain Map (4x/8x/16x)</li>
+                        <li>Gamma 编码 Gain Map</li>
+                        <li>JPEG 编码，嵌入 MPF 中</li>
+                    </ol>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Slide 6: 核心算法差异 -->
+    <section class="slide">
+        <div class="slide-content">
+            <h2>05 · 核心算法差异</h2>
+            <table>
+                <thead>
+                    <tr>
+                        <th>环节</th>
+                        <th>Apple</th>
+                        <th>Google</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td>HDR 曲线</td>
+                        <td>Dolby Vision (SMPTE 2094-40)</td>
+                        <td>PQ / HLG</td>
+                    </tr>
+                    <tr>
+                        <td>Gain 计算</td>
+                        <td>12-bit 线性</td>
+                        <td>log2 + Gamma</td>
+                    </tr>
+                    <tr>
+                        <td>色域</td>
+                        <td>Display P3 + BT.2100</td>
+                        <td>sRGB / Display P3</td>
+                    </tr>
+                    <tr>
+                        <td>压缩</td>
+                        <td>HEVC (H.265)</td>
+                        <td>JPEG</td>
+                    </tr>
+                    <tr>
+                        <td>SDR 兼容</td>
+                        <td>❌ 需 iOS 11+</td>
+                        <td>✅ 完全兼容</td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+    </section>
+
+    <!-- Slide 7: 优缺点总结 -->
+    <section class="slide">
+        <div class="slide-content">
+            <h2>06 · 优缺点总结</h2>
+            <div class="grid-2">
+                <div>
+                    <div class="card card-pros">
+                        <h3>🍎 Apple HEIC</h3>
+                        <div style="margin-top: 1rem;">
+                            <strong style="color: var(--accent-green);">✓ 优点</strong>
+                            <ul>
+                                <li>Apple 生态深度集成</li>
+                                <li>色域更广 (P3 + BT.2100)</li>
+                                <li>色准好、精度高</li>
+                            </ul>
+                        </div>
+                        <div style="margin-top: 1rem;">
+                            <strong style="color: var(--accent-red);">✗ 缺点</strong>
+                            <ul>
+                                <li>封闭、生态锁定</li>
+                                <li>文件较大 (HEVC)</li>
+                                <li>iOS/macOS only</li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+                <div>
+                    <div class="card card-pros">
+                        <h3>🥒 Google Ultra HDR</h3>
+                        <div style="margin-top: 1rem;">
+                            <strong style="color: var(--accent-green);">✓ 优点</strong>
+                            <ul>
+                                <li>开源实现 (libultrahdr)</li>
+                                <li>完全向后兼容 SDR</li>
+                                <li>文件更小 (JPEG)</li>
+                                <li>Android + Web 通用</li>
+                            </ul>
+                        </div>
+                        <div style="margin-top: 1rem;">
+                            <strong style="color: var(--accent-red);">✗ 缺点</strong>
+                            <ul>
+                                <li>精度略低</li>
+                                <li>Gamma 编码可能失真</li>
+                                <li>色域较窄</li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Slide 8: 总结 -->
+    <section class="slide">
+        <div class="slide-content" style="text-align: center;">
+            <h2>07 · 总结</h2>
+            <div class="grid-2" style="text-align: left; margin-top: 2rem;">
+                <div class="card" style="text-align: center;">
+                    <div style="font-size: 3rem; margin-bottom: 1rem;">🍎</div>
+                    <h3 style="justify-content: center;">Apple 方案</h3>
+                    <p style="color: var(--text-secondary);">= 专业 HDR 显示</p>
+                    <p style="margin-top: 1rem; font-size: 0.9rem;">Pro Display XDR / ProMotion</p>
+                    <p style="margin-top: 0.5rem; color: var(--accent-green);">色准好 · 精度高 · 封闭生态</p>
+                </div>
+                <div class="card" style="text-align: center;">
+                    <div style="font-size: 3rem; margin-bottom: 1rem;">🥒</div>
+                    <h3 style="justify-content: center;">Google 方案</h3>
+                    <p style="color: var(--text-secondary);">= 互联网友好型</p>
+                    <p style="margin-top: 1rem; font-size: 0.9rem;">Android 14+ / Web</p>
+                    <p style="margin-top: 0.5rem; color: var(--accent-green);">兼容性强 · 易于分享 · 开源</p>
+                </div>
+            </div>
+            <div style="margin-top: 2rem; padding-top: 1.5rem; border-top: 1px solid rgba(255,255,255,0.1);">
+                <p style="font-size: 0.875rem; color: var(--text-secondary);">
+                    📚 参考资源：ISO 23008-12 · SMPTE 2094-40 · <a href="https://github.com/google/libultrahdr" style="color: var(--accent-blue);">google/libultrahdr</a>
+                </p>
+            </div>
+        </div>
+    </section>
+
+</body>
+</html>
